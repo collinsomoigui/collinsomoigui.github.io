@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" data-look="light"><head><meta name="robots" content="noindex"><meta charset="utf-8">
+<title>Smart Dispatch dashboard preview</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400..800&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>.nojs{padding:40px;font:16px sans-serif}#tip{position:fixed;z-index:99;left:50%;bottom:24px;transform:translateX(-50%);background:var(--dark);color:var(--on-dark);padding:10px 18px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none;width:max-content;max-width:88vw;text-align:center}#tip.on{opacity:1}@media(max-width:899px){#tip{bottom:150px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style>
+</head><body><div id="page"><p class="nojs">Opening the dashboard</p></div><div id="nia"></div><div id="tip" role="status"></div>
+<script src="nia.js"></script>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const root=document.documentElement;let pages={},at="/",open=false,turns=[];
+const tip=t=>{const e=$("#tip");e.textContent=t;e.classList.add("on");clearTimeout(tip.t);tip.t=setTimeout(()=>e.classList.remove("on"),2600)};
+const clean=u=>u.replace(/#.*/,"");
+function go(u){const hash=(u.match(/#(.+)/)||[])[1],k=clean(u)||"/",p=pages[k];if(!p){tip("That page is not in this preview.");return false}
+  at=k;$("#page").innerHTML=p.h;document.title=p.t;scrollTo(0,0);const top=$(".page-top,.still");
+  if(hash){const e=document.getElementById(hash);if(e){const d=e.closest("details");if(d)d.open=true;e.scrollIntoView()}}chat();return true}
+const svg=(a,b)=>`<svg class="icon" viewBox="0 0 256 256" aria-hidden="true">${a?`<path d="${a}" opacity="0.24"/>`:""}<path d="${b}"/></svg>`;
+const I={"sparkle": "<svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path d=\"M194.82,151.43l-55.09,20.3-20.3,55.09a7.92,7.92,0,0,1-14.86,0l-20.3-55.09-55.09-20.3a7.92,7.92,0,0,1,0-14.86l55.09-20.3,20.3-55.09a7.92,7.92,0,0,1,14.86,0l20.3,55.09,55.09,20.3A7.92,7.92,0,0,1,194.82,151.43Z\" opacity=\"0.24\"></path><path d=\"M197.58,129.06,146,110l-19-51.62a15.92,15.92,0,0,0-29.88,0L78,110l-51.62,19a15.92,15.92,0,0,0,0,29.88L78,178l19,51.62a15.92,15.92,0,0,0,29.88,0L146,178l51.62-19a15.92,15.92,0,0,0,0-29.88ZM137,164.22a8,8,0,0,0-4.74,4.74L112,223.85,91.78,169A8,8,0,0,0,87,164.22L32.15,144,87,123.78A8,8,0,0,0,91.78,119L112,64.15,132.22,119a8,8,0,0,0,4.74,4.74L191.85,144ZM144,40a8,8,0,0,1,8-8h16V16a8,8,0,0,1,16,0V32h16a8,8,0,0,1,0,16H184V64a8,8,0,0,1-16,0V48H152A8,8,0,0,1,144,40ZM248,88a8,8,0,0,1-8,8h-8v8a8,8,0,0,1-16,0V96h-8a8,8,0,0,1,0-16h8V72a8,8,0,0,1,16,0v8h8A8,8,0,0,1,248,88Z\"></path></svg>", "close": "<svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path d=\"M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z\"></path></svg>", "forward": "<svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path d=\"M181.66,133.66l-80,80a8,8,0,0,1-11.32-11.32L164.69,128,90.34,53.66a8,8,0,0,1,11.32-11.32l80,80A8,8,0,0,1,181.66,133.66Z\"></path></svg>", "send": "<svg class=\"icon\" viewBox=\"0 0 256 256\" aria-hidden=\"true\"><path d=\"M223.69,42.18l-58.22,192a8,8,0,0,1-14.92,1.25L108,148,20.58,105.45a8,8,0,0,1,1.25-14.92l192-58.22A8,8,0,0,1,223.69,42.18Z\" opacity=\"0.24\"></path><path d=\"M227.32,28.68a16,16,0,0,0-15.66-4.08l-.15,0L19.57,82.84a16,16,0,0,0-2.49,29.8L102,154l41.3,84.87A15.86,15.86,0,0,0,157.74,248q.69,0,1.38-.06a15.88,15.88,0,0,0,14-11.51l58.2-191.94c0-.05,0-.1,0-.15A16,16,0,0,0,227.32,28.68ZM157.83,231.85l-.05.14,0-.07-40.06-82.3,48-48a8,8,0,0,0-11.31-11.31l-48,48L24.08,98.25l-.07,0,.14,0L216,40Z\"></path></svg>"};
+const choices=l=>l&&l.length?`<ul class="choices">${l.map(c=>`<li><button type="button" data-nia="${esc(c.id)}" data-t="${esc(c.title)}">${esc(c.title)}</button></li>`).join("")}</ul>`:"";
+const path=()=>at.split("?")[0];
+function draw(){const d=$("dialog.helper-chat");$(".helper-talk",d).innerHTML=`<div class="helper-said"><p>Hello, I’m Nia. Ask me where something is or how to do it.</p>${choices(Nia.startersFor(path()))}</div><ol>${turns.map(({q,r})=>`<li><p class="helper-asked"><span class="sr">You asked: </span>${esc(q)}</p><div class="helper-said"><p>${esc(r.text)}</p>${r.steps?`<ol class="helper-steps">${r.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>`:""}${r.link?`<a class="button main" href="${esc(r.link.href)}">${esc(r.link.label)}${I.forward}</a>`:""}${r.more&&r.more.length&&r.link?"<small>Or did you mean:</small>":""}${choices(r.more)}</div></li>`).join("")}</ol>`;const l=$(".helper-talk>ol>li:last-child",d);if(l)l.scrollIntoView({block:"nearest"})}
+function chat(){if($("#nia .helper")){if(!turns.length)draw();return}
+  $("#nia").innerHTML=`<div class="helper"><button type="button" class="helper-button" aria-haspopup="dialog" aria-expanded="false">${I.sparkle}<span class="helper-name">Ask Nia</span></button><dialog class="helper-chat" aria-labelledby="ht"><div class="helper-head"><h2 id="ht">Nia</h2><span class="pill">Test version</span><button type="button" class="helper-close">${I.close}<span class="sr">Close Nia</span></button></div><div class="helper-talk" role="log" aria-label="Conversation" tabindex="0"></div><form class="helper-ask"><input class="input" aria-label="Your question" placeholder="For example, change my prices" maxlength="200" autocomplete="off"><button class="button main">${I.send}<span class="sr">Ask</span></button><small>Answers come from a guide and a map of the app, not live AI yet. What you type stays on this device.</small></form></dialog></div>`;draw();
+  const d=$("dialog.helper-chat"),b=$(".helper-button");
+  b.onclick=()=>{if(d.open){d.close();return}matchMedia("(min-width:900px)").matches?d.show():d.showModal();b.setAttribute("aria-expanded","true");draw()};
+  d.onclose=()=>b.setAttribute("aria-expanded","false");$(".helper-close").onclick=()=>d.close();
+  $(".helper-ask").onsubmit=e=>{e.preventDefault();e.stopPropagation();const i=$(".helper-ask input"),q=i.value.trim();if(!q)return;i.value="";turns.push({q,r:Nia.answer(q,path())});draw()}}
+document.addEventListener("click",e=>{const n=e.target.closest("[data-nia]");if(n){turns.push({q:n.dataset.t,r:Nia.answerTopic(n.dataset.nia,path())});draw();return}
+  const a=e.target.closest("a[href]");if(a){const h=a.getAttribute("href");e.preventDefault();if(h.startsWith("#")){const t=$(h);if(t)t.scrollIntoView()}else if(h.startsWith("/")){if(go(h)&&innerWidth<900){const d=$("dialog.helper-chat");if(d.open)d.close()}}else tip("Links outside the app are off in this preview.");return}
+  const b=e.target.closest("button");if(!b||b.closest("#nia"))return;
+  if(b.classList.contains("look-button")||/dark mode|light mode/i.test(b.textContent)){root.dataset.look=root.dataset.look=="dark"?"light":"dark";return}
+  const w=b.textContent.trim();if(/^(Light|Dark|Automatic)$/.test(w)){root.dataset.look=w=="Dark"?"dark":"light";b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x==b));return}
+  if(b.hasAttribute("popovertarget"))return;
+  if(b.classList.contains("bar")){b.parentNode.querySelectorAll(".bar").forEach(x=>x.setAttribute("aria-pressed",x==b));return}
+  e.preventDefault();tip("This works in the full app. The preview does not save anything.")});
+document.addEventListener("submit",e=>{e.preventDefault();tip("This works in the full app. The preview does not save anything.")});
+fetch("pages.json").then(r=>r.json()).then(p=>{pages=p;go("/")}).catch(()=>{$("#page").innerHTML='<p class="nojs">The preview did not open. Please reload the page.</p>'});
+}
+</script></body></html>
